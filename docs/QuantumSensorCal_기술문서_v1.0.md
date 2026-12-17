@@ -236,7 +236,14 @@ Raw 통계 출력 모드에서 펌웨어가 출력하는 4개 통계값 `(PV, PJ
 | `RealEquipmentAdapters.cs:549` | `Amc600AdvancedDutAdapter.SetRawModeAsync` | Input / Output Raw 통계 출력 모드 진입·해제 Advanced 명령 및 파라미터 인덱스 (현재 `NotImplementedException`) |
 | `RealEquipmentAdapters.cs:554, 570` | `ReadCoefficientsAsync` / `WriteCoefficientsAsync` | 현재 임시 매핑된 `Open/Short/Load/Gain Re/Im` 8개 인덱스가 실제 펌웨어 2×2 Q20 계수(`Cvv..Cii`) 인덱스·순서·데이터 타입과 일치하는지 최종 확인 |
 | `RealEquipmentAdapters.cs:576` | `Amc600AdvancedDutAdapter.CommitCoefficientsAsync` | 비휘발성 메모리(Flash) Commit 명령 및 재부팅 필요 여부·재연결 대기 시간 (현재 `NotImplementedException`) |
-| `Steps.cs` (`InputCalibrationStep`, `InputVerificationStep`) | S-Parameter 실측 연동 | `Recipe.SParameterFilePath` 지정 시 `SParameterMapService.FindInputOslCandidates` → `RefineStandardWithVnaAsync` 및 `BuildInputVerificationMap` 자동 호출 배선 |
+
+### 6.3 v0.2.0.0 주요 기술 업데이트 (2026-12-17)
+
+- **VNA 1-Port OSL Calibration & State (`VnaCalibrationViewModel`, `NetworkAnalyzerVnaAdapter`)**: `E5061B`/`E5080B` Sweep 설정, OPEN/SHORT/LOAD 취득·저장·검증 읽기 및 State(`.sta`/`.csa`) 저장·복원 구현. 연결 시 `Internal / Continuous` 자동 복구 적용.
+- **E5061B `SCOMplex(Γ→Z)` 모델별 변환 (`ConvertMarkerReadingToImpedance`)**: E5061B `SCOMplex` 반환값(`Γ`)을 `Z = Z0·(1+Γ)/(1-Γ)`로 변환하고 E5080B `IMP`는 `R, X` 그대로 사용.
+- **제품 `<SN>.csv` 자동 매칭 & DDL S-Parameter 지원**: `SParameterResolver`로 시리얼별 `<SN>.csv` 자동 매칭(`AppSettings.SParameterDirectory`), `AppSettings.DdlSParameterFilePath`로 벤치 DDL 10열 CSV 지정 시 S1 초기 DDL 예측(`FindDdlPositionForRfmCenterFromSParams`), S3 Output Cal 최적 분리도 5+ 부하 선정(`SelectOutputCalibrationDdlPositions`), S4 Output Ver 균등 맵 생성(`BuildOutputVerificationDdlMap`) 지원.
+- **RFM 중앙(`50%/50%`) 50Ω DDL 자동 정합 & Γ-공간 OSL 2단계 탐색**: `FindDdlPositionForCenterMatchAsync`(Warm-Start Coarse 생략, S1→S2 `ResolvedInputDdlPosition` 공유), Smith Γ-공간 목적함수(`|Γ-1|`, `|Γ+1|`, `|Γ|`), 고속 Fine Search(`0.50% → 0.15%`, 최대 2회) 및 `bigMoveSettleMs ≥ 350ms` + 교차 검증 적용.
+- **고속 실시간 폴링 및 UI 안정화**: VNA 전용 60ms 독립 Ethernet 폴링, 벤치 장비 100ms 병렬 폴링(`Task.WhenAll`), Smith Chart `VNA M1` 마커·`OPEN/SHORT/LOAD` 배지·`[OSL 상세 표시]` 토글(`ShowOslSearchDetails`), 2단 헤더 적용. 전체 단위·통합 테스트 **32 / 32 통과**.
 
 ---
 

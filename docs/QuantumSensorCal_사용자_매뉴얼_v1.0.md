@@ -230,3 +230,12 @@ Input / Output 검증 결과와 S5 Power 선형성 결과를 한눈에 확인하
 
 > [!TIP]
 > 해결되지 않는 프로그램 예외나 통신 오류가 발생한 경우, 실행 파일 폴더의 `runtime_debug.log`와 해당 실행 결과 폴더의 `sequence.log`를 함께 담당 엔지니어에게 전달해 주십시오.
+
+---
+
+## 9. v0.2.0.0 신규 기능 안내 (2026-12-17)
+
+1. **VNA 1-Port Calibration 및 State 관리**: `장비 설정(Tab 5) → 4. VNA 카드 → [1-Port Calibration / State 관리]` 버튼에서 Sweep 설정, OPEN/SHORT/LOAD 교정, 50Ω 검증 읽기 및 VNA State(`.sta`/`.csa`) 저장·불러오기를 바로 수행할 수 있습니다.
+2. **시리얼별 S-Parameter 자동 매칭 (`<SN>.csv`)**: `장비 설정 → 6번 카드`에서 S-Parameter 보관 폴더를 지정해 두면, 대시보드에 시리얼 번호 입력 시 `<SN>.csv`가 자동 매칭됩니다(필요 시 대시보드 `[파일 선택]`으로 수동 지정 가능).
+3. **벤치 DDL S-Parameter CSV 지원**: `장비 설정 → 2. DDL 카드`에서 DDL S-Parameter CSV(RFM과 동일 10열 포맷)를 지정하면 S1 초기 DDL 정합 예측, S3 Output Cal 최적 부하 자동 선정, S4 Output Ver 균등 검증 맵 생성이 자동으로 적용됩니다.
+4. **DDL 50Ω 중앙 정합 자동 탐색 & 실시간 VNA 마커(M1)**: `레시피 관리(Tab 4)`의 `[DDL 고정 포지션 자동 탐색]`이 켜져 있으면 S1 시작 시 RFM 중앙(`50%/50%`) 기준 50Ω 정합 DDL 위치를 자동 탐색해 S2까지 유지합니다. 대시보드 Smith Chart에서 실시간 `VNA M1` 마커와 `OPEN/SHORT/LOAD` 확정 배지를 확인할 수 있으며, `[OSL 상세 표시]` 체크박스로 스캔 점과 하단 3요약 카드를 켜고 끌 수 있습니다.
